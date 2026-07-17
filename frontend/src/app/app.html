@@ -1,0 +1,79 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>📋 Task Manager</h1>
+    <button *ngIf="isLoggedIn" (click)="logout()" class="btn-logout">
+      Logout
+    </button>
+  </div>
+
+  <!-- Message -->
+  <p *ngIf="message" class="message">{{ message }}</p>
+
+  <!-- Login / Register Form -->
+  <div *ngIf="!isLoggedIn" class="auth-box">
+    <h2>{{ isRegister ? 'Register' : 'Login' }}</h2>
+    <input [(ngModel)]="username" placeholder="Username" class="input"/>
+    <input [(ngModel)]="password" type="password" placeholder="Password" class="input"/>
+    <button *ngIf="!isRegister" (click)="login()" class="btn-primary">Login</button>
+    <button *ngIf="isRegister" (click)="register()" class="btn-primary">Register</button>
+    <p class="switch-link">
+      <span *ngIf="!isRegister">
+        Don't have account?
+        <a (click)="isRegister=true">Register here</a>
+      </span>
+      <span *ngIf="isRegister">
+        Already have account?
+        <a (click)="isRegister=false">Login here</a>
+      </span>
+    </p>
+  </div>
+
+  <!-- Task Manager -->
+  <div *ngIf="isLoggedIn">
+    <h2>Welcome, {{ username }}!</h2>
+
+    <!-- Add Task -->
+    <div class="task-form">
+      <h3>Add New Task</h3>
+      <input [(ngModel)]="newTask.title" placeholder="Task title" class="input"/>
+      <input [(ngModel)]="newTask.description" placeholder="Description" class="input"/>
+      <select [(ngModel)]="newTask.status" class="input">
+        <option value="pending">Pending</option>
+        <option value="in-progress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+      <button (click)="addTask()" class="btn-primary">Add Task</button>
+    </div>
+
+    <!-- Task List -->
+    <div class="task-list">
+      <h3>My Tasks ({{ tasks.length }})</h3>
+      <div *ngIf="tasks.length === 0" class="no-tasks">
+        No tasks yet. Add one above!
+      </div>
+      <div *ngFor="let task of tasks" class="task-card">
+        <div *ngIf="editingTask?._id !== task._id">
+          <h4>{{ task.title }}</h4>
+          <p>{{ task.description }}</p>
+          <span class="status" [class]="task.status">{{ task.status }}</span>
+          <div class="task-actions">
+            <button (click)="startEdit(task)" class="btn-edit">Edit</button>
+            <button (click)="deleteTask(task._id)" class="btn-delete">Delete</button>
+          </div>
+        </div>
+        <div *ngIf="editingTask?._id === task._id" class="edit-form">
+          <input [(ngModel)]="editingTask.title" class="input"/>
+          <input [(ngModel)]="editingTask.description" class="input"/>
+          <select [(ngModel)]="editingTask.status" class="input">
+            <option value="pending">Pending</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+          <button (click)="saveEdit()" class="btn-primary">Save</button>
+          <button (click)="editingTask=null" class="btn-delete">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
